@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 8.14,
+ "equity": 8.01,
  "history": [
   {
    "t": 1796750480,
@@ -119,59 +119,51 @@
   {
    "t": 1796770422,
    "v": 8.14
+  },
+  {
+   "t": 1796772357,
+   "v": 8.13
+  },
+  {
+   "t": 1796772958,
+   "v": 8.01
   }
  ],
- "trades": 10,
+ "trades": 11,
  "wins": 2,
- "losses": 8,
+ "losses": 9,
  "open_position": {
-  "symbol": "FIONA",
-  "mint": "B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump",
-  "amount": 13562.246508,
-  "entry_price": 0.00021976401179941003,
-  "avg_price": 0.00021976401179941003,
-  "cost_usd": 2.98,
+  "symbol": "wizardcat",
+  "mint": "6W3H5nEzuLUpTbcMrhRfMiDPCZ4QuBmZPBkeAMzypump",
+  "amount": 53918.146409,
+  "entry_price": 3.894658753709199e-05,
+  "avg_price": 3.894658753709199e-05,
+  "cost_usd": 2.1,
   "stop_mcap": null,
   "stop_pct": 15,
-  "stop_price": 0.00018679941002949853,
-  "price": 0.000213,
-  "value_usd": 2.8888,
-  "pnl_usd": -0.0912,
-  "pnl_pct": -3.06,
-  "mcap": 209634
+  "stop_price": 3.310459940652819e-05,
+  "price": 3.885e-05,
+  "value_usd": 2.0947,
+  "pnl_usd": -0.0053,
+  "pnl_pct": -0.25,
+  "mcap": 36843
  },
- "last_trade": "Jesus \u2212$0.36 (closed (manual))",
+ "last_trade": "FIONA \u2212$0.34 (closed (manual))",
  "state": "TRADING",
- "pnl_usd": -25.84,
- "pnl_pct": -76.0,
+ "pnl_usd": -25.97,
+ "pnl_pct": -76.4,
  "multiple": 0.24,
  "progress_pct": 0.6,
- "updated_at": "2026-12-08T17:53:42-05:00",
- "updated_epoch": 1796770422,
+ "updated_at": "2026-12-08T18:35:58-05:00",
+ "updated_epoch": 1796772958,
  "usdc": 0.008452,
- "sol": 0.051240967,
- "sol_price": 59.95,
- "win_rate": 20.0,
- "today_realized_usd": -11.14,
- "last_trade_pnl": -0.36,
+ "sol": 0.097134258,
+ "sol_price": 59.98,
+ "win_rate": 18.0,
+ "today_realized_usd": -11.48,
+ "last_trade_pnl": -0.34,
  "today_date": "2026-12-08",
  "positions": [
-  {
-   "symbol": "FIONA",
-   "mint": "B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump",
-   "amount": 13562.246508,
-   "entry_price": 0.00021976401179941003,
-   "avg_price": 0.00021976401179941003,
-   "cost_usd": 2.98,
-   "stop_mcap": null,
-   "stop_pct": 15,
-   "stop_price": 0.00018679941002949853,
-   "price": 0.000213,
-   "value_usd": 2.8888,
-   "pnl_usd": -0.0912,
-   "pnl_pct": -3.06,
-   "mcap": 209634
-  },
   {
    "symbol": "wizardcat",
    "mint": "6W3H5nEzuLUpTbcMrhRfMiDPCZ4QuBmZPBkeAMzypump",
@@ -182,14 +174,14 @@
    "stop_mcap": null,
    "stop_pct": 15,
    "stop_price": 3.310459940652819e-05,
-   "price": 3.874e-05,
-   "value_usd": 2.0888,
-   "pnl_usd": -0.0112,
-   "pnl_pct": -0.53,
-   "mcap": 36737
+   "price": 3.885e-05,
+   "value_usd": 2.0947,
+   "pnl_usd": -0.0053,
+   "pnl_pct": -0.25,
+   "mcap": 36843
   }
  ],
- "open_count": 2,
- "max_open_positions": 10,
- "cash_spendable": 0.08
+ "open_count": 1,
+ "max_open_positions": 2,
+ "cash_spendable": 2.84
 }
