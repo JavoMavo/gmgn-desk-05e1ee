@@ -2,7 +2,7 @@
  "start": 35.0,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 31.77,
+ "equity": 24.32,
  "history": [
   {
    "t": 1796710460,
@@ -27,33 +27,25 @@
   {
    "t": 1796751222,
    "v": 31.77
+  },
+  {
+   "t": 1796751824,
+   "v": 24.32
   }
  ],
  "trades": 0,
  "wins": 0,
  "losses": 0,
- "open_position": {
-  "symbol": "POPDOG",
-  "mint": "Dx45QV8NPsHifstHErmEVuWRHJZ4nrnEEquDxaNMpump",
-  "amount": 309482.409857,
-  "entry_price": 4.85e-05,
-  "cost_usd": 15.02,
-  "stop_mcap": 39750,
-  "price": 4.427e-05,
-  "value_usd": 13.7008,
-  "pnl_usd": -1.3192,
-  "pnl_pct": -8.78,
-  "mcap": 44277
- },
- "last_trade": "No trades yet",
+ "open_position": null,
+ "last_trade": "POPDOG position closed (token balance 0)",
  "state": "TRADING",
- "pnl_usd": -3.23,
- "pnl_pct": -9.2,
- "multiple": 0.91,
- "progress_pct": 2.3,
- "updated_at": "2026-12-08T12:33:42-05:00",
- "updated_epoch": 1796751222,
+ "pnl_usd": -10.68,
+ "pnl_pct": -30.5,
+ "multiple": 0.69,
+ "progress_pct": 1.7,
+ "updated_at": "2026-12-08T12:43:44-05:00",
+ "updated_epoch": 1796751824,
  "usdc": 14.688452,
- "sol": 0.056647814,
+ "sol": 0.161552185,
  "sol_price": 59.62
 }
