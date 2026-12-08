@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trading Desk</title><meta name="robots" content="noindex"><meta name="theme-color" content="#06120c">
+<style>
+:root{--g:#2bff7a;--r:#ff5a5f;--bg:#06120c;--card:#0d1f16;--mut:#8aa89a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 60% at 50% 0,#0f2a1b,#050b08);color:#fff;font:16px -apple-system,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px 32px}
+.card{max-width:460px;margin:24px auto;background:linear-gradient(180deg,#10281c,#0a1812);border:1px solid #1c3a29;border-radius:26px;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}.name{font-weight:700}.live{color:var(--g);font-size:13px}
+.amt{font-size:40px;font-weight:800;letter-spacing:-1px;text-align:right}.pill{display:inline-block;background:#1fe36b;color:#04140a;font-weight:800;border-radius:10px;padding:2px 10px;font-size:14px;margin-top:4px}
+.pill.neg{background:var(--r);color:#fff}.spark{width:100%;height:90px;margin:14px 0 6px}
+.bar{height:10px;background:#16301f;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#14b957,var(--g));width:0}
+.row{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:6px}.line{margin-top:14px;font-size:14px}.line b{color:#fff}
+.stopped{background:#3a1114;border:1px solid #7a2a2f;color:#ffb3b6;padding:10px;border-radius:12px;margin-top:12px;display:none}
+.done{background:#0f3a1d;border:1px solid #2bff7a;color:#b9ffd2;padding:10px;border-radius:12px;margin-top:12px;display:none}
+.sm{color:var(--mut);font-size:12px;text-align:center;margin-top:14px}
+</style></head><body><div class="card">
+<div class="top"><div><div class="name">Trading Desk</div><div class="live" id="live">&#9679; …</div></div>
+<div><div class="amt" id="eq">$—</div><div style="text-align:right"><span class="pill" id="mult">—</span></div></div></div>
+<svg class="spark" id="sp" viewBox="0 0 300 90" preserveAspectRatio="none"></svg>
+<div class="bar"><i id="pb"></i></div><div class="row"><span id="pct">0% of target</span><span>Goal $1,400</span></div>
+<div class="line" id="pos"></div><div class="line" id="last"></div>
+<div class="row"><span id="pnl"></span><span id="wl"></span></div>
+<div class="stopped" id="stopped">Floor hit ($20). All trading stopped.</div><div class="done" id="done">Target reached. Trading stopped.</div>
+<div class="sm" id="upd"></div></div>
+<script>
+const fmt=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+async function load(){try{const s=await (await fetch('status.json?'+Date.now())).json();
+document.getElementById('eq').textContent=fmt(s.equity);
+const m=document.getElementById('mult');m.textContent=s.state==='WAITING_FUNDS'?'waiting for funds':s.multiple.toFixed(2)+'×';m.className='pill'+(s.pnl_usd<0?' neg':'');
+document.getElementById('live').innerHTML='&#9679; '+({TRADING:'Live',WAITING_FUNDS:'Waiting for $35',STOPPED_FLOOR:'Stopped (floor)',TARGET_REACHED:'Goal reached',PAUSED:'Paused'}[s.state]||s.state)+' · '+s.progress_pct+'% of target';
+document.getElementById('pb').style.width=Math.max(s.progress_pct,s.progress_pct>0?1:0)+'%';document.getElementById('pct').textContent=s.progress_pct+'% of target';
+document.getElementById('pos').innerHTML='<b>Open:</b> '+(s.open_position||'none');document.getElementById('last').innerHTML='<b>Last:</b> '+s.last_trade;
+document.getElementById('pnl').textContent='P&L '+(s.pnl_usd>=0?'+':'')+fmt(s.pnl_usd)+' ('+s.pnl_pct+'%)';document.getElementById('wl').textContent=s.trades+' trades · '+s.wins+'W/'+s.losses+'L';
+document.getElementById('stopped').style.display=s.state==='STOPPED_FLOOR'?'block':'none';document.getElementById('done').style.display=s.state==='TARGET_REACHED'?'block':'none';
+document.getElementById('upd').textContent='Updated '+new Date(s.updated_epoch*1000).toLocaleString();
+const h=s.history.map(x=>x.v);if(h.length>1){const lo=Math.min(...h),hi=Math.max(...h),r=(hi-lo)||1;
+const pts=h.map((v,i)=>[i/(h.length-1)*300,84-(v-lo)/r*78]);document.getElementById('sp').innerHTML='<polyline fill="none" stroke="#2bff7a" stroke-width="2.5" points="'+pts.map(p=>p.join(',')).join(' ')+'"/><circle cx="'+pts.at(-1)[0]+'" cy="'+pts.at(-1)[1]+'" r="4" fill="#2bff7a"/>';}
+}catch(e){document.getElementById('upd').textContent='offline: '+e}}
+load();setInterval(load,30000);
+</script></body></html>
