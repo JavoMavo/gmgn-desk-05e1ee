@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 11.96,
+ "equity": 9.56,
  "history": [
   {
    "t": 1796750480,
@@ -99,6 +99,10 @@
   {
    "t": 1796766033,
    "v": 11.96
+  },
+  {
+   "t": 1796766636,
+   "v": 9.56
   }
  ],
  "trades": 6,
@@ -114,23 +118,23 @@
   "stop_mcap": null,
   "stop_pct": 15,
   "stop_price": 0.0029991766965930923,
-  "price": 0.003458,
-  "value_usd": 0.882,
-  "pnl_usd": -0.018,
-  "pnl_pct": -2.0,
-  "mcap": 3368531
+  "price": 0.003401,
+  "value_usd": 0.8675,
+  "pnl_usd": -0.0325,
+  "pnl_pct": -3.61,
+  "mcap": 3313462
  },
  "last_trade": "Blip \u2212$0.65 (closed (manual))",
  "state": "TRADING",
- "pnl_usd": -22.02,
- "pnl_pct": -64.8,
- "multiple": 0.35,
- "progress_pct": 0.9,
- "updated_at": "2026-12-08T16:40:33-05:00",
- "updated_epoch": 1796766033,
- "usdc": 0.088452,
- "sol": 0.09272706,
- "sol_price": 59.74,
+ "pnl_usd": -24.42,
+ "pnl_pct": -71.9,
+ "multiple": 0.28,
+ "progress_pct": 0.7,
+ "updated_at": "2026-12-08T16:50:36-05:00",
+ "updated_epoch": 1796766636,
+ "usdc": 0.008452,
+ "sol": 0.008041641,
+ "sol_price": 59.88,
  "win_rate": 17.0,
  "today_realized_usd": -10.45,
  "last_trade_pnl": -0.65,
@@ -146,11 +150,11 @@
    "stop_mcap": null,
    "stop_pct": 15,
    "stop_price": 0.0029991766965930923,
-   "price": 0.003458,
-   "value_usd": 0.882,
-   "pnl_usd": -0.018,
-   "pnl_pct": -2.0,
-   "mcap": 3368531
+   "price": 0.003401,
+   "value_usd": 0.8675,
+   "pnl_usd": -0.0325,
+   "pnl_pct": -3.61,
+   "mcap": 3313462
   },
   {
    "symbol": "LIANG",
@@ -182,10 +186,26 @@
    "value_usd": 2.0574,
    "pnl_usd": -0.0426,
    "pnl_pct": -2.03,
-   "mcap": 143817
+   "mcap": 143853
+  },
+  {
+   "symbol": "Jesus",
+   "mint": "4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump",
+   "amount": 19167.024454,
+   "entry_price": 0.0001246739697443923,
+   "avg_price": 0.0001246739697443923,
+   "cost_usd": 2.39,
+   "stop_mcap": null,
+   "stop_pct": 15,
+   "stop_price": 0.00010597287428273344,
+   "price": 0.0001217,
+   "value_usd": 2.3326,
+   "pnl_usd": -0.0574,
+   "pnl_pct": -2.4,
+   "mcap": 121659
   }
  ],
- "open_count": 3,
+ "open_count": 4,
  "max_open_positions": 10,
- "cash_spendable": 2.64
+ "cash_spendable": 0.01
 }
