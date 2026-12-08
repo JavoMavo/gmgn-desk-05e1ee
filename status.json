@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 23.26,
+ "equity": 17.15,
  "history": [
   {
    "t": 1796750480,
@@ -63,6 +63,14 @@
   {
    "t": 1796755611,
    "v": 23.26
+  },
+  {
+   "t": 1796756931,
+   "v": 23.19
+  },
+  {
+   "t": 1796758798,
+   "v": 17.15
   }
  ],
  "trades": 1,
@@ -78,23 +86,23 @@
   "stop_mcap": 16520000,
   "stop_pct": 15,
   "stop_price": 0.017085,
-  "price": 0.02014,
-  "value_usd": 5.0364,
-  "pnl_usd": -0.0036,
-  "pnl_pct": -0.07,
-  "mcap": 19426730
+  "price": 0.02006,
+  "value_usd": 5.0164,
+  "pnl_usd": -0.0236,
+  "pnl_pct": -0.47,
+  "mcap": 19345474
  },
  "last_trade": "POPDOG \u2212$8.75 (stop slipped)",
  "state": "TRADING",
- "pnl_usd": -10.72,
- "pnl_pct": -31.5,
- "multiple": 0.68,
- "progress_pct": 1.7,
- "updated_at": "2026-12-08T13:46:51-05:00",
- "updated_epoch": 1796755611,
- "usdc": 5.688452,
- "sol": 0.076990799,
- "sol_price": 60.88,
+ "pnl_usd": -16.83,
+ "pnl_pct": -49.5,
+ "multiple": 0.5,
+ "progress_pct": 1.2,
+ "updated_at": "2026-12-08T14:39:58-05:00",
+ "updated_epoch": 1796758798,
+ "usdc": 0.088452,
+ "sol": 0.07316696,
+ "sol_price": 60.39,
  "win_rate": 0.0,
  "today_realized_usd": -8.75,
  "last_trade_pnl": -8.75,
@@ -110,11 +118,11 @@
    "stop_mcap": 16520000,
    "stop_pct": 15,
    "stop_price": 0.017085,
-   "price": 0.02014,
-   "value_usd": 5.0364,
-   "pnl_usd": -0.0036,
-   "pnl_pct": -0.07,
-   "mcap": 19426730
+   "price": 0.02006,
+   "value_usd": 5.0164,
+   "pnl_usd": -0.0236,
+   "pnl_pct": -0.47,
+   "mcap": 19345474
   },
   {
    "symbol": "mihao",
@@ -126,14 +134,14 @@
    "stop_mcap": null,
    "stop_pct": 15,
    "stop_price": 0.0027500889632407982,
-   "price": 0.003212,
-   "value_usd": 7.8528,
-   "pnl_usd": -0.0572,
-   "pnl_pct": -0.72,
-   "mcap": 3022661
+   "price": 0.003119,
+   "value_usd": 7.6254,
+   "pnl_usd": -0.2846,
+   "pnl_pct": -3.6,
+   "mcap": 2934724
   }
  ],
  "open_count": 2,
  "max_open_positions": 3,
- "cash_spendable": 7.33
+ "cash_spendable": 1.49
 }
