@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 15.14,
+ "equity": 12.66,
  "history": [
   {
    "t": 1796750480,
@@ -91,11 +91,15 @@
   {
    "t": 1796764082,
    "v": 15.14
+  },
+  {
+   "t": 1796764685,
+   "v": 12.66
   }
  ],
- "trades": 3,
+ "trades": 5,
  "wins": 1,
- "losses": 2,
+ "losses": 4,
  "open_position": {
   "symbol": "JOB",
   "mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
@@ -105,22 +109,27 @@
   "cost_usd": 0.9,
   "stop_mcap": null,
   "stop_pct": 15,
-  "stop_price": 0.0029991766965930923
+  "stop_price": 0.0029991766965930923,
+  "price": 0.003468,
+  "value_usd": 0.8846,
+  "pnl_usd": -0.0154,
+  "pnl_pct": -1.71,
+  "mcap": 3378641
  },
- "last_trade": "mihao +$3.26 (closed)",
+ "last_trade": "INU \u2212$2.94 (closed (manual))",
  "state": "TRADING",
- "pnl_usd": -18.84,
- "pnl_pct": -55.5,
- "multiple": 0.45,
- "progress_pct": 1.1,
- "updated_at": "2026-12-08T16:08:02-05:00",
- "updated_epoch": 1796764082,
+ "pnl_usd": -21.32,
+ "pnl_pct": -62.7,
+ "multiple": 0.37,
+ "progress_pct": 0.9,
+ "updated_at": "2026-12-08T16:18:05-05:00",
+ "updated_epoch": 1796764685,
  "usdc": 0.088452,
- "sol": 0.201170896,
- "sol_price": 59.94,
- "win_rate": 33.0,
- "today_realized_usd": -6.74,
- "last_trade_pnl": 3.26,
+ "sol": 0.088679287,
+ "sol_price": 60.0049,
+ "win_rate": 20.0,
+ "today_realized_usd": -9.8,
+ "last_trade_pnl": -2.94,
  "today_date": "2026-12-08",
  "positions": [
   {
@@ -132,10 +141,47 @@
    "cost_usd": 0.9,
    "stop_mcap": null,
    "stop_pct": 15,
-   "stop_price": 0.0029991766965930923
+   "stop_price": 0.0029991766965930923,
+   "price": 0.003468,
+   "value_usd": 0.8846,
+   "pnl_usd": -0.0154,
+   "pnl_pct": -1.71,
+   "mcap": 3378641
+  },
+  {
+   "symbol": "LIANG",
+   "mint": "h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump",
+   "amount": 6296.866924,
+   "entry_price": 0.0004764324736374031,
+   "avg_price": 0.0004764324736374031,
+   "cost_usd": 3.0,
+   "stop_mcap": null,
+   "stop_pct": 15,
+   "stop_price": 0.00040496760259179265,
+   "price": 0.0005268,
+   "value_usd": 3.3172,
+   "pnl_usd": 0.3172,
+   "pnl_pct": 10.57,
+   "mcap": 505524
+  },
+  {
+   "symbol": "Blip",
+   "mint": "2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump",
+   "amount": 24183.056301,
+   "entry_price": 0.00012406947890818859,
+   "avg_price": 0.00012406947890818859,
+   "cost_usd": 3.0,
+   "stop_mcap": null,
+   "stop_pct": 15,
+   "stop_price": 0.0001054590570719603,
+   "price": 0.0001237,
+   "value_usd": 2.9914,
+   "pnl_usd": -0.0086,
+   "pnl_pct": -0.29,
+   "mcap": 120910
   }
  ],
- "open_count": 1,
+ "open_count": 3,
  "max_open_positions": 10,
- "cash_spendable": 9.15
+ "cash_spendable": 2.41
 }
