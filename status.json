@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 16.52,
+ "equity": 15.14,
  "history": [
   {
    "t": 1796750480,
@@ -87,6 +87,10 @@
   {
    "t": 1796763463,
    "v": 16.52
+  },
+  {
+   "t": 1796764082,
+   "v": 15.14
   }
  ],
  "trades": 3,
@@ -101,24 +105,19 @@
   "cost_usd": 0.9,
   "stop_mcap": null,
   "stop_pct": 15,
-  "stop_price": 0.0029991766965930923,
-  "price": 0.00348,
-  "value_usd": 0.8876,
-  "pnl_usd": -0.0124,
-  "pnl_pct": -1.37,
-  "mcap": 3390532
+  "stop_price": 0.0029991766965930923
  },
  "last_trade": "mihao +$3.26 (closed)",
- "state": "PAUSED",
- "pnl_usd": -17.46,
- "pnl_pct": -51.4,
- "multiple": 0.49,
- "progress_pct": 1.2,
- "updated_at": "2026-12-08T15:57:43-05:00",
- "updated_epoch": 1796763463,
+ "state": "TRADING",
+ "pnl_usd": -18.84,
+ "pnl_pct": -55.5,
+ "multiple": 0.45,
+ "progress_pct": 1.1,
+ "updated_at": "2026-12-08T16:08:02-05:00",
+ "updated_epoch": 1796764082,
  "usdc": 0.088452,
- "sol": 0.259349185,
- "sol_price": 59.93,
+ "sol": 0.201170896,
+ "sol_price": 59.94,
  "win_rate": 33.0,
  "today_realized_usd": -6.74,
  "last_trade_pnl": 3.26,
@@ -133,16 +132,10 @@
    "cost_usd": 0.9,
    "stop_mcap": null,
    "stop_pct": 15,
-   "stop_price": 0.0029991766965930923,
-   "price": 0.00348,
-   "value_usd": 0.8876,
-   "pnl_usd": -0.0124,
-   "pnl_pct": -1.37,
-   "mcap": 3390532
+   "stop_price": 0.0029991766965930923
   }
  ],
  "open_count": 1,
  "max_open_positions": 10,
- "cash_spendable": 12.63,
- "pause_reason": "loss cooldown until 4:24 PM EST"
+ "cash_spendable": 9.15
 }
