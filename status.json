@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 23.88,
+ "equity": 23.96,
  "history": [
   {
    "t": 1796750480,
@@ -43,6 +43,10 @@
   {
    "t": 1796752746,
    "v": 23.88
+  },
+  {
+   "t": 1796753275,
+   "v": 23.96
   }
  ],
  "trades": 1,
@@ -55,23 +59,23 @@
   "entry_price": 0.0201,
   "cost_usd": 5.04,
   "stop_mcap": 16520000,
-  "price": 0.02014,
-  "value_usd": 5.0364,
-  "pnl_usd": -0.0036,
-  "pnl_pct": -0.07,
-  "mcap": 19421517
+  "price": 0.02035,
+  "value_usd": 5.0889,
+  "pnl_usd": 0.0489,
+  "pnl_pct": 0.97,
+  "mcap": 19627525
  },
  "last_trade": "POPDOG \u2212$8.75 (stop slipped)",
  "state": "TRADING",
- "pnl_usd": -10.1,
- "pnl_pct": -29.7,
- "multiple": 0.7,
+ "pnl_usd": -10.02,
+ "pnl_pct": -29.5,
+ "multiple": 0.71,
  "progress_pct": 1.7,
- "updated_at": "2026-12-08T12:59:06-05:00",
- "updated_epoch": 1796752746,
+ "updated_at": "2026-12-08T13:07:55-05:00",
+ "updated_epoch": 1796753275,
  "usdc": 14.688452,
  "sol": 0.069193345,
- "sol_price": 60.042,
+ "sol_price": 60.44,
  "win_rate": 0.0,
  "today_realized_usd": -8.75,
  "last_trade_pnl": -8.75,
