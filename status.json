@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 23.87,
+ "equity": 23.88,
  "history": [
   {
    "t": 1796750480,
@@ -39,23 +39,39 @@
   {
    "t": 1796752673,
    "v": 23.87
+  },
+  {
+   "t": 1796752746,
+   "v": 23.88
   }
  ],
  "trades": 1,
  "wins": 0,
  "losses": 1,
- "open_position": null,
+ "open_position": {
+  "symbol": "CATE",
+  "mint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+  "amount": 250.069147,
+  "entry_price": 0.0201,
+  "cost_usd": 5.04,
+  "stop_mcap": 16520000,
+  "price": 0.02014,
+  "value_usd": 5.0364,
+  "pnl_usd": -0.0036,
+  "pnl_pct": -0.07,
+  "mcap": 19421517
+ },
  "last_trade": "POPDOG \u2212$8.75 (stop slipped)",
  "state": "TRADING",
- "pnl_usd": -10.11,
+ "pnl_usd": -10.1,
  "pnl_pct": -29.7,
  "multiple": 0.7,
  "progress_pct": 1.7,
- "updated_at": "2026-12-08T12:57:53-05:00",
- "updated_epoch": 1796752673,
+ "updated_at": "2026-12-08T12:59:06-05:00",
+ "updated_epoch": 1796752746,
  "usdc": 14.688452,
  "sol": 0.069193345,
- "sol_price": 59.96,
+ "sol_price": 60.042,
  "win_rate": 0.0,
  "today_realized_usd": -8.75,
  "last_trade_pnl": -8.75,
