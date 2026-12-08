@@ -1,6 +1,105 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Copy widget code</title>
-<style>body{font-family:-apple-system,sans-serif;background:#0b0e14;color:#e6e6e6;padding:24px;text-align:center}button{font-size:22px;padding:18px 28px;border-radius:14px;border:0;background:#22c55e;color:#000;font-weight:700;width:100%}#m{margin-top:16px;font-size:18px}ol{text-align:left;line-height:1.6}</style></head>
-<body><h2>TradingDesk widget</h2><button id="b">Copy widget code</button><div id="m"></div>
-<ol><li>Tap the green button.</li><li>Open <b>Scriptable</b>, tap <b>+</b>, then tap in the editor and choose <b>Paste</b>.</li><li>Tap the title at the top, rename it <b>TradingDesk</b>, then tap <b>Done</b>.</li><li>Long-press your Lock Screen, tap <b>Customize</b>, then the widget area under the clock, and add <b>Scriptable</b>. Tap it and pick <b>TradingDesk</b>.</li></ol>
-<script>let code="";fetch("TradingDesk.widget.js?"+Date.now()).then(r=>r.text()).then(t=>code=t);
-document.getElementById("b").onclick=async()=>{try{await navigator.clipboard.writeText(code);document.getElementById("m").textContent="Copied! Now paste it in Scriptable."}catch(e){const ta=document.createElement("textarea");ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.getElementById("m").textContent="Copied!"}};</script></body></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>Copy TradingDesk widget</title>
+<style>
+  :root{--g:#22ff88;--c:#2ee6ff;--bg:#05070d;--card:#0b1220;--muted:#8fa3b8}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;color:#eef4fb;
+       background:radial-gradient(120% 60% at 50% -10%,#0f2a22 0%,#08101c 45%,var(--bg) 100%);
+       padding:28px 18px calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+  main{width:100%;max-width:440px}
+  .brand{font-size:12px;letter-spacing:.18em;font-weight:700;color:var(--c);text-align:center}
+  h1{font-size:28px;margin:8px 0 4px;text-align:center;font-weight:800}
+  .sub{color:var(--muted);text-align:center;font-size:14px;margin:0 0 22px}
+  button#b{width:100%;border:0;border-radius:18px;padding:22px 16px;font-size:22px;font-weight:800;color:#02150b;
+       background:linear-gradient(135deg,#5dffab,var(--g));box-shadow:0 0 0 1px rgba(34,255,136,.35),0 0 34px rgba(34,255,136,.45);
+       -webkit-tap-highlight-color:transparent;transition:transform .08s}
+  button#b:active{transform:scale(.97)}
+  button#b.ok{background:linear-gradient(135deg,#b8ffe0,#22ff88)}
+  #m{min-height:24px;margin:14px 0 6px;text-align:center;font-size:16px;font-weight:600;color:var(--g)}
+  #m.err{color:#ff6b81}
+  .card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);
+        border-radius:18px;padding:16px 16px 6px;margin-top:16px}
+  .card h2{font-size:15px;margin:0 0 10px;color:var(--c);letter-spacing:.04em}
+  ol{margin:0;padding:0;list-style:none;counter-reset:s}
+  ol li{counter-increment:s;position:relative;padding:0 0 14px 40px;line-height:1.45;font-size:16px}
+  ol li:before{content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;
+        display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#02150b;background:var(--g)}
+  b{color:#fff}
+  .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:18px;line-height:1.5}
+  .foot a{color:var(--c)}
+  textarea#fb{position:fixed;left:-9999px;top:0;opacity:0}
+</style></head>
+<body><main>
+  <div class="brand">◆ TRADING DESK</div>
+  <h1>Lock screen widget</h1>
+  <p class="sub">Tap the button, then paste it into Scriptable.</p>
+
+  <button id="b">Copy widget code</button>
+  <div id="m"></div>
+  <textarea id="fb" aria-hidden="true"></textarea>
+
+  <div class="card">
+    <h2>GET THE SCRIPT</h2>
+    <ol>
+      <li>Tap <b>Copy widget code</b> above.</li>
+      <li>Open <b>Scriptable</b>, tap <b>+</b>, then tap in the editor and choose <b>Paste</b>.</li>
+      <li>Tap the title at the top, rename it <b>TradingDesk</b>, then tap <b>Done</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>LOCK SCREEN</h2>
+    <ol>
+      <li>Long-press your Lock Screen, then tap <b>Customize</b>.</li>
+      <li>Tap the widget area under the clock and add <b>Scriptable</b> (the wide rectangular one).</li>
+      <li>Tap the widget you just added and set Script to <b>TradingDesk</b>. Tap <b>Done</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>HOME SCREEN (OPTIONAL)</h2>
+    <ol>
+      <li>Long-press an empty spot on your Home Screen, tap <b>Edit</b>, then <b>Add Widget</b>.</li>
+      <li>Search <b>Scriptable</b>, pick the <b>medium</b> size, tap <b>Add Widget</b>, then <b>Done</b>.</li>
+      <li>Long-press the new widget, tap <b>Edit Widget</b>, and set Script to <b>TradingDesk</b>.</li>
+    </ol>
+  </div>
+
+  <p class="foot">Full desk page: <a href="./">javomavo.github.io/gmgn-desk-05e1ee</a><br>iOS refreshes widgets on its own schedule (often every 5–15+ min).</p>
+</main>
+<script>
+let code = "";
+const m = document.getElementById("m"), b = document.getElementById("b");
+function loadCode() {
+  return fetch("TradingDesk.widget.js?t=" + Date.now(), { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { code = t; return t; });
+}
+loadCode().catch(() => {});
+function fallbackCopy(text) {
+  const ta = document.getElementById("fb");
+  ta.value = text; ta.style.left = "0"; ta.removeAttribute("readonly");
+  ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.style.left = "-9999px";
+  return ok;
+}
+b.onclick = async () => {
+  m.className = ""; m.textContent = "";
+  try { if (!code) await loadCode(); } catch (e) {
+    m.className = "err"; m.textContent = "Couldn't load the code. Check your connection and tap again."; return;
+  }
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(code); ok = true; }
+  } catch (e) { ok = false; }
+  if (!ok) ok = fallbackCopy(code);
+  if (ok) { b.classList.add("ok"); b.textContent = "Copied ✓"; m.textContent = "Copied! Now paste it in Scriptable.";
+            setTimeout(() => { b.classList.remove("ok"); b.textContent = "Copy widget code"; }, 2500); }
+  else { m.className = "err"; m.textContent = "Copy didn't work. Tap the button again."; }
+};
+</script>
+</body></html>
