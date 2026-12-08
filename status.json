@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 9.56,
+ "equity": 9.06,
  "history": [
   {
    "t": 1796750480,
@@ -103,59 +103,47 @@
   {
    "t": 1796766636,
    "v": 9.56
+  },
+  {
+   "t": 1796767453,
+   "v": 9.06
   }
  ],
- "trades": 6,
+ "trades": 7,
  "wins": 1,
- "losses": 5,
+ "losses": 6,
  "open_position": {
-  "symbol": "JOB",
-  "mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
-  "amount": 255.069953,
-  "entry_price": 0.0035284431724624614,
-  "avg_price": 0.0035284431724624614,
-  "cost_usd": 0.9,
+  "symbol": "LIANG",
+  "mint": "h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump",
+  "amount": 6296.866924,
+  "entry_price": 0.0004764324736374031,
+  "avg_price": 0.0004764324736374031,
+  "cost_usd": 3.0,
   "stop_mcap": null,
   "stop_pct": 15,
-  "stop_price": 0.0029991766965930923,
-  "price": 0.003401,
-  "value_usd": 0.8675,
-  "pnl_usd": -0.0325,
-  "pnl_pct": -3.61,
-  "mcap": 3313462
+  "stop_price": 0.00040496760259179265,
+  "price": 0.0005265,
+  "value_usd": 3.3153,
+  "pnl_usd": 0.3153,
+  "pnl_pct": 10.51,
+  "mcap": 505177
  },
- "last_trade": "Blip \u2212$0.65 (closed (manual))",
+ "last_trade": "JOB \u2212$0.15 (closed (manual))",
  "state": "TRADING",
- "pnl_usd": -24.42,
- "pnl_pct": -71.9,
- "multiple": 0.28,
- "progress_pct": 0.7,
- "updated_at": "2026-12-08T16:50:36-05:00",
- "updated_epoch": 1796766636,
+ "pnl_usd": -24.92,
+ "pnl_pct": -73.3,
+ "multiple": 0.27,
+ "progress_pct": 0.6,
+ "updated_at": "2026-12-08T17:04:13-05:00",
+ "updated_epoch": 1796767453,
  "usdc": 0.008452,
- "sol": 0.008041641,
- "sol_price": 59.88,
- "win_rate": 17.0,
- "today_realized_usd": -10.45,
- "last_trade_pnl": -0.65,
+ "sol": 0.020736078,
+ "sol_price": 59.76,
+ "win_rate": 14.0,
+ "today_realized_usd": -10.6,
+ "last_trade_pnl": -0.15,
  "today_date": "2026-12-08",
  "positions": [
-  {
-   "symbol": "JOB",
-   "mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
-   "amount": 255.069953,
-   "entry_price": 0.0035284431724624614,
-   "avg_price": 0.0035284431724624614,
-   "cost_usd": 0.9,
-   "stop_mcap": null,
-   "stop_pct": 15,
-   "stop_price": 0.0029991766965930923,
-   "price": 0.003401,
-   "value_usd": 0.8675,
-   "pnl_usd": -0.0325,
-   "pnl_pct": -3.61,
-   "mcap": 3313462
-  },
   {
    "symbol": "LIANG",
    "mint": "h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump",
@@ -182,11 +170,11 @@
    "stop_mcap": null,
    "stop_pct": 15,
    "stop_price": 0.00012473794549266247,
-   "price": 0.0001438,
-   "value_usd": 2.0574,
-   "pnl_usd": -0.0426,
-   "pnl_pct": -2.03,
-   "mcap": 143853
+   "price": 0.0001436,
+   "value_usd": 2.0545,
+   "pnl_usd": -0.0455,
+   "pnl_pct": -2.17,
+   "mcap": 143624
   },
   {
    "symbol": "Jesus",
@@ -202,10 +190,10 @@
    "value_usd": 2.3326,
    "pnl_usd": -0.0574,
    "pnl_pct": -2.4,
-   "mcap": 121659
+   "mcap": 121617
   }
  ],
- "open_count": 4,
+ "open_count": 3,
  "max_open_positions": 10,
  "cash_spendable": 0.01
 }
