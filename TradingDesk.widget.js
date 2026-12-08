@@ -1,29 +1,28 @@
-// TradingDesk — Scriptable widget (iOS 17+). Reads status.json published by Nori.
-// Lock Screen: accessoryRectangular (equity + P&L + bar), accessoryCircular (ring), accessoryInline (one line)
-// Home Screen: small / medium dark neon card (equity, sparkline, progress to $1,400, W/L, position, updated)
-// Caches the last status.json on the phone so it still shows offline. refreshAfterDate = 5 min (iOS decides actual timing).
+// TradingDesk — Scriptable widget (iOS 17+). Reads status.json published by Nori + live DexScreener prices.
+// Lock Screen: accessoryRectangular / accessoryCircular / accessoryInline.  Home Screen: small / medium.
+// Live total = usdc + sol x SOL price + position value (recomputed on every refresh). Falls back to status.json, then to the on-phone cache.
+// Tap the widget -> opens Scriptable and runs this script (instant refresh). iOS decides how often widgets really refresh.
 const URL_STATUS = "https://javomavo.github.io/gmgn-desk-05e1ee/status.json";
-const PAGE_URL = URL_STATUS.replace("status.json", "");
+const RUN_URL = "scriptable:///run/TradingDesk";
+const SOL_MINT = "So11111111111111111111111111111111111111112";
 
-const NEON_GREEN = new Color("#22ff88");
-const NEON_RED = new Color("#ff3b5c");
-const NEON_CYAN = new Color("#2ee6ff");
-const WHITE = Color.white();
-const MUTED = new Color("#8fa3b8");
+// ---------- palette ----------
+const C = { green: "#22ff88", red: "#ff3b5c", amber: "#ffb020", cyan: "#2ee6ff", blue: "#7aa2ff", gold: "#ffd24a", muted: "#8294a8", text: "#eef4fb", dim: "#5d6f82" };
+const col = (hex, a) => new Color(hex, a === undefined ? 1 : a);
+const STATE_COLOR = { TRADING: C.green, PAUSED: C.amber, STOPPED_FLOOR: C.red, WAITING_FUNDS: C.blue, TARGET_REACHED: C.gold };
+const STATE_LABEL = { TRADING: "LIVE", PAUSED: "PAUSED", STOPPED_FLOOR: "STOPPED", WAITING_FUNDS: "WAITING", TARGET_REACHED: "GOAL ✓" };
 
 const fm = FileManager.local();
 const CACHE = fm.joinPath(fm.documentsDirectory(), "tradingdesk_cache.json");
 
-const SOL_MINT = "So11111111111111111111111111111111111111112";
-const RUN_URL = "scriptable:///run/TradingDesk"; // tap -> open Scriptable and run this script (instant refresh)
-
+// ---------- data ----------
+const num = (x, d = 0) => { const n = Number(x); return isFinite(n) ? n : d; };
 async function getJSON(url, timeout = 8) {
   const r = new Request(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now());
   r.timeoutInterval = timeout;
   return await r.loadJSON();
 }
-// DexScreener: pair with highest liquidity where `mint` is the base token (priceUsd = that token's price)
-async function dexPrice(mint) {
+async function dexPrice(mint) { // highest-liquidity pair where `mint` is the base token
   const d = await getJSON("https://api.dexscreener.com/latest/dex/tokens/" + mint);
   const ps = ((d && d.pairs) || []).filter(p => p.baseToken && p.baseToken.address === mint && p.priceUsd);
   if (!ps.length) throw new Error("no pair");
@@ -45,232 +44,233 @@ async function load() {
   if (!s) return null;
   s.as_of = s.updated_at || (s.updated_epoch ? new Date(num(s.updated_epoch) * 1000).toISOString() : null);
   s.price_src = "status";
-  // ---- live prices (every refresh) ----
-  try {
+  try { // live prices every refresh
     const p = s.open_position;
     const jobs = [dexPrice(SOL_MINT)];
     if (isPosObj(p)) jobs.push(dexPrice(p.mint));
     const res = await Promise.all(jobs);
-    const solPx = res[0].price;
     const usdc = num(s.usdc, NaN), sol = num(s.sol, NaN);
-    if (!isFinite(usdc) || !isFinite(sol)) throw new Error("no balances in status");
+    if (!isFinite(usdc) || !isFinite(sol)) throw new Error("no balances");
     let posVal = 0;
     if (isPosObj(p)) {
       if (res.length < 2) throw new Error("no token price");
-      const px = res[1].price;
-      p.price = px; posVal = num(p.amount) * px;
-      p.value_usd = posVal;
+      p.price = res[1].price; posVal = num(p.amount) * p.price; p.value_usd = posVal;
       if (p.cost_usd) { p.pnl_usd = posVal - num(p.cost_usd); p.pnl_pct = (posVal / num(p.cost_usd) - 1) * 100; }
-      if (res[1].mcap) p.mcap = res[1].mcap;
     }
-    const total = usdc + sol * solPx + posVal;
-    s.equity = total; s.sol_price = solPx;
-    const start = num(s.start, 35) || 35, target = num(s.target, 1400) || 1400;
+    const total = usdc + sol * res[0].price + posVal;
+    const start = num(s.start, 33.98) || 33.98, target = num(s.target, 1400) || 1400;
+    s.equity = total; s.sol_price = res[0].price;
     if (s.state !== "WAITING_FUNDS") {
       s.pnl_usd = total - start; s.pnl_pct = (total / start - 1) * 100;
-      s.progress_pct = Math.min(100, total / target * 100); s.multiple = total / start;
+      s.progress_pct = Math.min(100, total / target * 100);
     }
     s.as_of = new Date().toISOString(); s.price_src = "live";
   } catch (e) { /* keep status.json / cached values */ }
+  // today's P&L = realized today (from ledger) + live open position P&L
+  const nd = new Date(), todayStr = nd.getFullYear() + "-" + String(nd.getMonth() + 1).padStart(2, "0") + "-" + String(nd.getDate()).padStart(2, "0"); // phone-local date
+  const realized = (s.today_date === todayStr) ? num(s.today_realized_usd) : 0;
+  s.today_pnl = realized + (isPosObj(s.open_position) ? num(s.open_position.pnl_usd) : 0);
+  s.target = num(s.target, 1400) || 1400;
+  s.progress_pct = s.progress_pct !== undefined ? num(s.progress_pct) : Math.min(100, num(s.equity) / s.target * 100);
   return s;
 }
 
 // ---------- formatting ----------
-const num = (x, d = 0) => { const n = Number(x); return isFinite(n) ? n : d; };
 const money = (n) => "$" + num(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const moneyShort = (n) => { n = num(n); return n >= 1000 ? "$" + (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + "k" : money(n); };
 const pct1 = (n) => { const v = Math.abs(num(n)); return (v >= 10 ? v.toFixed(0) : v.toFixed(1)) + "%"; };
 const arrow = (n) => num(n) > 0 ? "▲" : num(n) < 0 ? "▼" : "•";
-const signed = (n) => (num(n) >= 0 ? "+" : "−") + money(Math.abs(num(n)));
-
-function stateLabel(s) {
-  if (s.offline) return "OFFLINE";
-  return { TRADING: "LIVE", WAITING_FUNDS: "WAITING", STOPPED_FLOOR: "STOPPED", TARGET_REACHED: "GOAL ✓", PAUSED: "PAUSED" }[s.state] || String(s.state || "");
+const signed = (n, d = 2) => (num(n) >= 0 ? "+" : "−") + "$" + Math.abs(num(n)).toFixed(d);
+const stateKey = (s) => s.offline ? "OFFLINE" : (s.state || "TRADING");
+const stateColor = (s) => s.offline ? C.muted : (STATE_COLOR[s.state] || C.muted);
+const stateLabel = (s) => s.offline ? "OFFLINE" : (STATE_LABEL[s.state] || String(s.state || ""));
+function pauseShort(s) {
+  const r = String(s.pause_reason || "");
+  const m = r.match(/until \d+:\d+ [AP]M/); if (m) return m[0];
+  if (/daily cap/i.test(r)) return "daily cap"; if (/kill/i.test(r)) return "kill switch";
+  return "";
 }
-
-// open_position: null | "YELLOW +4.1%" | {symbol, pnl_pct, ...}
-function positionText(p, short) {
-  if (p === null || p === undefined || p === "" || p === false) return "scanning…";
+function posText(p, short) {
+  if (p === null || p === undefined || p === "" || p === false) return null;
   if (typeof p === "string" || typeof p === "number") return String(p);
-  if (Array.isArray(p)) return p.length ? positionText(p[0], short) : "scanning…";
-  if (typeof p === "object") {
-    const sym = p.symbol || p.ticker || p.name || p.token || p.coin || "position";
-    let out = String(sym).toUpperCase();
-    const pc = p.pnl_pct !== undefined ? p.pnl_pct : (p.change_pct !== undefined ? p.change_pct : p.pct);
-    if (pc !== undefined && pc !== null && isFinite(Number(pc))) out += " " + arrow(pc) + pct1(pc);
-    else if (!short && p.size_usd !== undefined) out += " " + money(p.size_usd);
-    return out;
-  }
-  return "scanning…";
+  if (Array.isArray(p)) return p.length ? posText(p[0], short) : null;
+  const sym = String(p.symbol || p.ticker || p.name || "position").toUpperCase();
+  const pc = p.pnl_pct;
+  if (pc !== undefined && pc !== null && isFinite(Number(pc))) return sym + " " + arrow(pc) + pct1(pc) + (!short && p.pnl_usd !== undefined ? " " + signed(p.pnl_usd) : "");
+  return sym;
 }
-
-function updatedText(s) {
-  let d = null;
-  if (s.as_of) d = new Date(s.as_of);
-  else if (s.updated_at) d = new Date(s.updated_at);
-  else if (s.updated_epoch) d = new Date(num(s.updated_epoch) * 1000);
+function timeText(s) {
+  const d = s.as_of ? new Date(s.as_of) : null;
   if (!d || isNaN(d.getTime())) return "";
-  let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, "0");
-  const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
+  let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, "0"); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
   return h + ":" + m + " " + ap;
 }
+const asOf = (s) => { const t = timeText(s); return t ? "as of " + t + (s.price_src === "live" ? "" : s.offline ? " · cached" : " · saved") : ""; };
+const winRate = (s) => (s.win_rate === null || s.win_rate === undefined) ? "–" : Math.round(num(s.win_rate)) + "%";
+const statsText = (s, short) => short ? `${num(s.wins)}W ${num(s.losses)}L · ${winRate(s)}` : `${num(s.trades)} trade${num(s.trades) === 1 ? "" : "s"} · ${num(s.wins)}W ${num(s.losses)}L · ${winRate(s)} win`;
+const lastText = (s) => s.last_trade ? "Last: " + s.last_trade : "No trades yet";
 
 // ---------- drawing ----------
-function ctx(w, h) {
-  const dc = new DrawContext(); dc.size = new Size(w, h); dc.opaque = false; dc.respectScreenScale = true; return dc;
+function ctx(w, h) { const dc = new DrawContext(); dc.size = new Size(w, h); dc.opaque = false; dc.respectScreenScale = true; return dc; }
+function rr(dc, x, y, w, h, r, color) { const p = new Path(); p.addRoundedRect(new Rect(x, y, w, h), r, r); dc.addPath(p); dc.setFillColor(color); dc.fillPath(); }
+function addImg(parent, img, w, h) { const i = parent.addImage(img); i.imageSize = new Size(w, h); i.applyFittingContentMode(); return i; }
+function txt(parent, text, size, color, weight, opts) {
+  const t = parent.addText(String(text));
+  t.font = weight === "heavy" ? Font.heavySystemFont(size) : weight === "bold" ? Font.boldSystemFont(size) : weight === "semi" ? Font.semiboldSystemFont(size) : weight === "round" ? Font.boldRoundedSystemFont(size) : weight === "mono" ? Font.boldMonospacedSystemFont(size) : Font.mediumSystemFont(size);
+  if (color) t.textColor = color;
+  t.lineLimit = 1; t.minimumScaleFactor = (opts && opts.min) || 0.6;
+  return t;
 }
-function roundRect(dc, rect, radius, color) {
-  const p = new Path(); p.addRoundedRect(rect, radius, radius); dc.addPath(p); dc.setFillColor(color); dc.fillPath();
-}
-// thin rounded progress bar with a dot at the end
+// thin rounded progress bar with an end dot
 function barImage(pct, w, h, fg, bg, dot) {
-  const dc = ctx(w, h);
-  const r = h / 2;
-  roundRect(dc, new Rect(0, 0, w, h), r, bg);
-  const frac = Math.min(1, Math.max(0, num(pct) / 100));
-  const fw = Math.max(h, w * frac);
-  roundRect(dc, new Rect(0, 0, fw, h), r, fg);
+  const dc = ctx(w, h), r = h / 2;
+  rr(dc, 0, 0, w, h, r, bg);
+  const fw = Math.max(h, w * Math.min(1, Math.max(0, num(pct) / 100)));
+  rr(dc, 0, 0, fw, h, r, fg);
   if (dot) { const d = h * 2.2; dc.setFillColor(fg); dc.fillEllipse(new Rect(Math.min(w - d, Math.max(0, fw - d / 2)), (h - d) / 2, d, d)); }
   return dc.getImage();
 }
-// progress ring
-function ringImage(pct, size, fg, track, lw) {
-  const dc = ctx(size, size);
-  const c = size / 2, R = size / 2 - lw;
+// glowing state dot: soft halo + core
+function pulseImage(hex, size) {
+  const dc = ctx(size, size), c = size / 2;
+  [[1, 0.16], [0.72, 0.30], [0.42, 1]].forEach(([k, a]) => { dc.setFillColor(col(hex, a)); const d = size * k; dc.fillEllipse(new Rect(c - d / 2, c - d / 2, d, d)); });
+  return dc.getImage();
+}
+// monotone cubic (Fritsch-Carlson) so the curve is smooth but never overshoots the data
+function smooth(v, perSeg) {
+  const n = v.length; if (n < 3) return v.map((y, i) => ({ x: i / Math.max(1, n - 1), y }));
+  const d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) d.push(v[i + 1] - v[i]);
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  const out = [];
+  for (let i = 0; i < n - 1; i++) for (let k = 0; k < perSeg; k++) {
+    const t = k / perSeg, t2 = t * t, t3 = t2 * t;
+    out.push({ x: (i + t) / (n - 1), y: (2 * t3 - 3 * t2 + 1) * v[i] + (t3 - 2 * t2 + t) * m[i] + (-2 * t3 + 3 * t2) * v[i + 1] + (t3 - t2) * m[i + 1] });
+  }
+  out.push({ x: 1, y: v[n - 1] });
+  return out;
+}
+// smooth sparkline, vertical-gradient fill (stacked bands), glow line, end dot, faint baseline at the deposit
+function sparkImage(history, w, h, hex, baseline) {
+  const dc = ctx(w, h), padX = 6, padT = 8, padB = 4;
+  let v = (history || []).map(x => num(x.v)).filter(x => x >= 5);
+  if (v.length > 36) { const step = (v.length - 1) / 35; v = Array.from({ length: 36 }, (_, i) => v[Math.round(i * step)]); }
+  if (v.length < 2) { dc.setStrokeColor(col(hex, 0.5)); dc.setLineWidth(2); const p = new Path(); p.move(new Point(padX, h / 2)); p.addLine(new Point(w - padX, h / 2)); dc.addPath(p); dc.strokePath(); return dc.getImage(); }
+  let lo = Math.min(...v), hi = Math.max(...v);
+  if (baseline !== undefined) { lo = Math.min(lo, baseline); hi = Math.max(hi, baseline); }
+  const rng = (hi - lo) || 1, X = (x) => padX + x * (w - 2 * padX), Y = (y) => padT + (1 - (y - lo) / rng) * (h - padT - padB);
+  const pts = smooth(v, 8).map(p => ({ x: X(p.x), y: Y(p.y) }));
+  if (baseline !== undefined) { // dashed baseline
+    dc.setFillColor(col(C.muted, 0.35)); const by = Y(baseline); for (let x = padX; x < w - padX; x += 8) dc.fillRect(new Rect(x, by, 4, 1));
+  }
+  // gradient fill: columns every 3px, 6 bands fading downward
+  const bands = 6, cols = [];
+  for (let k = 0; k < bands; k++) cols.push(col(hex, 0.34 * Math.pow(1 - k / bands, 1.6)));
+  for (let x = padX; x < w - padX; x += 3) {
+    let idx = Math.min(pts.length - 1, Math.round((x - padX) / (w - 2 * padX) * (pts.length - 1)));
+    const y0 = pts[idx].y, bh = (h - padB - y0) / bands;
+    if (bh <= 0) continue;
+    for (let k = 0; k < bands; k++) { dc.setFillColor(cols[k]); dc.fillRect(new Rect(x, y0 + k * bh, 3, bh + 0.5)); }
+  }
+  const line = new Path(); line.move(new Point(pts[0].x, pts[0].y)); for (let i = 1; i < pts.length; i++) line.addLine(new Point(pts[i].x, pts[i].y));
+  dc.setLineWidth(6); dc.setStrokeColor(col(hex, 0.18)); dc.addPath(line); dc.strokePath();   // glow
+  dc.setLineWidth(2.4); dc.setStrokeColor(col(hex)); dc.addPath(line); dc.strokePath();
+  const e = pts[pts.length - 1];
+  dc.setFillColor(col(hex, 0.3)); dc.fillEllipse(new Rect(e.x - 6, e.y - 6, 12, 12)); dc.setFillColor(col(hex)); dc.fillEllipse(new Rect(e.x - 3, e.y - 3, 6, 6));
+  return dc.getImage();
+}
+// circular lock-screen widget drawn as ONE image (ring + text) so it is always perfectly centered
+function circleImage(pct, size) {
+  const dc = ctx(size, size), c = size / 2, lw = size * 0.085, R = c - lw;
   dc.setLineWidth(lw);
-  dc.setStrokeColor(track); dc.strokeEllipse(new Rect(lw, lw, size - 2 * lw, size - 2 * lw));
-  const frac = Math.min(1, Math.max(0, num(pct) / 100));
-  const steps = Math.max(2, Math.round(frac * 360));
+  dc.setStrokeColor(col("#ffffff", 0.3)); dc.strokeEllipse(new Rect(lw, lw, size - 2 * lw, size - 2 * lw));
+  const frac = Math.min(1, Math.max(0.012, num(pct) / 100)), steps = Math.max(3, Math.round(frac * 180));
   const arc = new Path();
-  for (let i = 0; i <= steps; i++) {
-    const a = (-90 + i * (360 * frac) / steps) * Math.PI / 180;
-    const pt = new Point(c + R * Math.cos(a), c + R * Math.sin(a));
-    i === 0 ? arc.move(pt) : arc.addLine(pt);
-  }
-  dc.setStrokeColor(fg); dc.addPath(arc); dc.strokePath();
-  // end dot
+  for (let i = 0; i <= steps; i++) { const a = (-90 + 360 * frac * i / steps) * Math.PI / 180, pt = new Point(c + R * Math.cos(a), c + R * Math.sin(a)); i === 0 ? arc.move(pt) : arc.addLine(pt); }
+  dc.setStrokeColor(Color.white()); dc.addPath(arc); dc.strokePath();
   const ae = (-90 + 360 * frac) * Math.PI / 180;
-  dc.setFillColor(fg); dc.fillEllipse(new Rect(c + R * Math.cos(ae) - lw * 0.9, c + R * Math.sin(ae) - lw * 0.9, lw * 1.8, lw * 1.8));
+  dc.setFillColor(Color.white()); dc.fillEllipse(new Rect(c + R * Math.cos(ae) - lw * 0.9, c + R * Math.sin(ae) - lw * 0.9, lw * 1.8, lw * 1.8));
+  dc.setTextAlignedCenter(); dc.setTextColor(Color.white());
+  dc.setFont(Font.boldSystemFont(size * 0.27)); dc.drawTextInRect(num(pct).toFixed(1) + "%", new Rect(0, c - size * 0.2, size, size * 0.3));
+  dc.setFont(Font.mediumSystemFont(size * 0.15)); dc.drawTextInRect("to $1.4k", new Rect(0, c + size * 0.08, size, size * 0.2));
   return dc.getImage();
 }
-// sparkline with soft glow + area fill
-function sparkImage(history, w, h, color, glow) {
-  const dc = ctx(w, h);
-  let v = (history || []).map(x => num(x.v)).filter(x => isFinite(x));
-  if (v.length > 40) v = v.slice(v.length - 40);
-  const pad = 4;
-  if (v.length < 2) {
-    dc.setStrokeColor(new Color(color.hex, 0.5)); dc.setLineWidth(2);
-    const p = new Path(); p.move(new Point(pad, h / 2)); p.addLine(new Point(w - pad, h / 2)); dc.addPath(p); dc.strokePath();
-    return dc.getImage();
-  }
-  const lo = Math.min(...v), hi = Math.max(...v), rng = (hi - lo) || 1;
-  const pt = (i) => new Point(pad + i / (v.length - 1) * (w - 2 * pad), h - pad - (v[i] - lo) / rng * (h - 2 * pad));
-  // area
-  const area = new Path(); area.move(new Point(pt(0).x, h));
-  for (let i = 0; i < v.length; i++) area.addLine(pt(i));
-  area.addLine(new Point(pt(v.length - 1).x, h)); area.closeSubpath();
-  dc.addPath(area); dc.setFillColor(new Color(color.hex, 0.14)); dc.fillPath();
-  const line = new Path(); line.move(pt(0));
-  for (let i = 1; i < v.length; i++) line.addLine(pt(i));
-  if (glow) { dc.setStrokeColor(new Color(color.hex, 0.25)); dc.setLineWidth(7); dc.addPath(line); dc.strokePath(); }
-  dc.setStrokeColor(color); dc.setLineWidth(2.5); dc.addPath(line); dc.strokePath();
-  const last = pt(v.length - 1);
-  dc.setFillColor(new Color(color.hex, 0.3)); dc.fillEllipse(new Rect(last.x - 6, last.y - 6, 12, 12));
-  dc.setFillColor(color); dc.fillEllipse(new Rect(last.x - 3, last.y - 3, 6, 6));
-  return dc.getImage();
-}
-function addImg(stack, img, w, h) { const i = stack.addImage(img); i.imageSize = new Size(w, h); i.applyFittingContentMode(); return i; }
 
 // ---------- layouts ----------
 function lockRect(w, s) {
-  w.addAccessoryWidgetBackground = false;
+  w.setPadding(2, 4, 2, 4);
   const top = w.addStack(); top.centerAlignContent();
-  const eq = top.addText(money(s.equity)); eq.font = Font.boldMonospacedSystemFont(20); eq.minimumScaleFactor = 0.6; eq.lineLimit = 1;
-  top.addSpacer(4);
-  const pl = top.addText(arrow(s.pnl_pct) + pct1(s.pnl_pct)); pl.font = Font.semiboldSystemFont(12); pl.minimumScaleFactor = 0.7;
-  top.addSpacer();
-  w.addSpacer(2);
-  addImg(w, barImage(s.progress_pct, 300, 10, WHITE, new Color("#ffffff", 0.3), false), 150, 5);
-  w.addSpacer(2);
-  const pos = positionText(s.open_position, true);
+  txt(top, money(s.equity), 20, null, "mono", { min: 0.6 }); top.addSpacer(5);
+  txt(top, arrow(s.pnl_pct) + pct1(s.pnl_pct), 12, null, "semi"); top.addSpacer();
+  w.addSpacer(3);
+  addImg(w, barImage(s.progress_pct, 300, 10, Color.white(), col("#ffffff", 0.3), false), 150, 5);
+  w.addSpacer(3);
+  const p = posText(s.open_position, true);
+  const mid = w.addStack(); mid.centerAlignContent();
+  txt(mid, p ? "◉ " + p : s.state === "PAUSED" ? "‖ paused " + pauseShort(s) : "◎ scanning", 11, null, "medium", { min: 0.6 }); mid.addSpacer();
+  txt(mid, `${num(s.wins)}W ${num(s.losses)}L`, 11, null, "semi");
+  w.addSpacer(1);
   const bot = w.addStack(); bot.centerAlignContent();
-  const b = bot.addText(pos); b.font = Font.mediumSystemFont(11); b.lineLimit = 1; b.minimumScaleFactor = 0.7;
-  bot.addSpacer();
-  const up = updatedText(s);
-  const g = bot.addText(up ? "as of " + up : num(s.progress_pct).toFixed(1) + "% → " + moneyShort(s.target || 1400)); g.font = Font.systemFont(10); g.minimumScaleFactor = 0.7;
+  txt(bot, "Today " + signed(s.today_pnl), 10, null, "medium"); bot.addSpacer();
+  txt(bot, timeText(s), 10, null, "medium");
 }
-
 function lockCircle(w, s) {
-  w.addAccessoryWidgetBackground = true;
-  w.setPadding(0, 0, 0, 0);
-  w.addSpacer();
-  const row = w.addStack(); row.addSpacer();
-  const st = row.addStack(); st.backgroundImage = ringImage(s.progress_pct, 160, WHITE, new Color("#ffffff", 0.3), 12);
-  st.size = new Size(58, 58); st.layoutVertically(); st.centerAlignContent();
+  w.addAccessoryWidgetBackground = true; w.setPadding(0, 0, 0, 0);
+  const row = w.addStack(); row.addSpacer(); row.centerAlignContent();
+  const col2 = row.addStack(); col2.layoutVertically(); col2.addSpacer(); addImg(col2, circleImage(s.progress_pct, 180), 56, 56).centerAlignImage(); col2.addSpacer();
   row.addSpacer();
-  st.addSpacer();
-  const t = st.addText(num(s.progress_pct).toFixed(1) + "%"); t.font = Font.boldSystemFont(13); t.centerAlignText(); t.minimumScaleFactor = 0.6;
-  const l = st.addText("to " + moneyShort(s.target || 1400)); l.font = Font.systemFont(8); l.centerAlignText();
-  st.addSpacer();
-  w.addSpacer();
 }
-
 function lockInline(w, s) {
-  w.addText(`${money(s.equity)} ${arrow(s.pnl_pct)}${pct1(s.pnl_pct)} · ${num(s.progress_pct).toFixed(1)}% to ${moneyShort(s.target || 1400).replace("$", "")}`);
+  w.addText(`${money(s.equity)} ${arrow(s.pnl_pct)}${pct1(s.pnl_pct)} · ${num(s.progress_pct).toFixed(1)}% to ${moneyShort(s.target).replace("$", "")}`);
 }
-
 function homeCard(w, s, fam) {
   const small = fam === "small";
-  const pos = num(s.pnl_usd) >= 0;
-  const accent = pos ? NEON_GREEN : NEON_RED;
-  const g = new LinearGradient();
-  g.colors = [new Color("#0b1220"), new Color("#05070d")];
-  g.locations = [0, 1]; g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1);
+  const up = num(s.pnl_usd) >= 0, accent = up ? C.green : C.red, sc = stateColor(s);
+  const g = new LinearGradient(); g.colors = [col("#0d1626"), col("#04060b")]; g.locations = [0, 1]; g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1);
   w.backgroundGradient = g;
-  w.setPadding(small ? 12 : 14, small ? 12 : 16, small ? 10 : 12, small ? 12 : 16);
+  w.setPadding(small ? 12 : 14, small ? 13 : 16, small ? 10 : 12, small ? 13 : 16);
 
-  // header
+  // header: brand left, pulse + state right
   const head = w.addStack(); head.centerAlignContent();
-  const brand = head.addText("◆ TRADING DESK"); brand.font = Font.boldSystemFont(small ? 9 : 11); brand.textColor = NEON_CYAN;
+  txt(head, small ? "◆ DESK" : "◆ TRADING DESK", small ? 9 : 10, col(C.cyan), "bold");
   head.addSpacer();
-  const st = head.addText("● " + stateLabel(s)); st.font = Font.boldSystemFont(small ? 9 : 11); st.textColor = s.offline ? MUTED : accent;
+  addImg(head, pulseImage(sc, 24), small ? 9 : 10, small ? 9 : 10); head.addSpacer(4);
+  const ps = s.state === "PAUSED" && !small ? pauseShort(s) : "";
+  txt(head, stateLabel(s) + (ps ? " · " + ps : ""), small ? 9 : 10, col(sc), "bold");
   w.addSpacer(small ? 4 : 6);
 
-  // equity + P&L
-  const row = w.addStack(); row.centerAlignContent();
-  const eq = row.addText(money(s.equity)); eq.font = Font.heavySystemFont(small ? 26 : 36); eq.textColor = WHITE; eq.minimumScaleFactor = 0.5; eq.lineLimit = 1;
-  row.addSpacer();
-  if (!small) {
-    const pill = row.addStack(); pill.layoutVertically();
-    const p1 = pill.addText(arrow(s.pnl_pct) + " " + pct1(s.pnl_pct)); p1.font = Font.boldSystemFont(16); p1.textColor = accent; p1.rightAlignText();
-    const p2 = pill.addText(signed(s.pnl_usd) + " from " + moneyShort(s.start || 35)); p2.font = Font.mediumSystemFont(10); p2.textColor = MUTED; p2.rightAlignText();
-  }
   if (small) {
-    const p1 = w.addText(arrow(s.pnl_pct) + " " + pct1(s.pnl_pct) + "  " + signed(s.pnl_usd)); p1.font = Font.boldSystemFont(11); p1.textColor = accent; p1.lineLimit = 1; p1.minimumScaleFactor = 0.6;
+    txt(w, money(s.equity), 26, col(C.text), "heavy", { min: 0.5 });
+    txt(w, `${arrow(s.pnl_pct)} ${pct1(s.pnl_pct)}  ${signed(s.pnl_usd)}`, 11, col(accent), "bold");
+    w.addSpacer(2);
+    addImg(w, sparkImage(s.history, 300, 54, accent, num(s.start, 33.98)), 132, 24);
+  } else {
+    const row = w.addStack(); row.centerAlignContent();
+    const L = row.addStack(); L.layoutVertically();
+    txt(L, money(s.equity), 30, col(C.text), "heavy", { min: 0.5 });
+    txt(L, `${arrow(s.pnl_pct)} ${pct1(s.pnl_pct)}  ${signed(s.pnl_usd)}`, 13, col(accent), "bold");
+    row.addSpacer(10);
+    addImg(row, sparkImage(s.history, 360, 124, accent, num(s.start, 33.98)), 148, 51);
   }
-
-  // sparkline
-  w.addSpacer(small ? 3 : 4);
-  addImg(w, sparkImage(s.history, small ? 280 : 640, small ? 60 : 90, accent, true), small ? 134 : 310, small ? 28 : 44);
-
-  // progress to target
   w.addSpacer(small ? 4 : 6);
-  addImg(w, barImage(s.progress_pct, small ? 280 : 640, 12, accent, new Color("#ffffff", 0.12), true), small ? 134 : 310, 6);
+  addImg(w, barImage(s.progress_pct, small ? 300 : 680, 12, col(accent), col("#ffffff", 0.10), true), small ? 132 : 306, 6);
   w.addSpacer(3);
   const pr = w.addStack(); pr.centerAlignContent();
-  const pl = pr.addText(num(s.progress_pct).toFixed(1) + "% to " + moneyShort(s.target || 1400)); pl.font = Font.semiboldSystemFont(small ? 9 : 11); pl.textColor = new Color("#d6e2ee");
-  pr.addSpacer();
-  const wl = pr.addText(small ? `${num(s.wins)}W ${num(s.losses)}L` : `${num(s.wins)}W · ${num(s.losses)}L · ${num(s.trades)} trades`); wl.font = Font.mediumSystemFont(small ? 9 : 11); wl.textColor = MUTED;
-
-  // position + updated
-  w.addSpacer(small ? 3 : 5);
-  const foot = w.addStack(); foot.centerAlignContent();
-  const hasPos = !(s.open_position === null || s.open_position === undefined || s.open_position === "");
-  const pt = foot.addText((hasPos ? "◉ " : "◎ ") + positionText(s.open_position, small)); pt.font = Font.semiboldSystemFont(small ? 10 : 12); pt.textColor = hasPos ? NEON_CYAN : MUTED; pt.lineLimit = 1; pt.minimumScaleFactor = 0.6;
-  foot.addSpacer();
-  const up = updatedText(s);
-  if (up) { const u = foot.addText("as of " + up + (s.price_src === "live" ? "" : s.offline ? " (cached)" : " (saved)")); u.font = Font.systemFont(small ? 9 : 10); u.textColor = MUTED; }
+  txt(pr, `${num(s.progress_pct).toFixed(1)}% to ${moneyShort(s.target)}`, small ? 9 : 10, col("#cfe0ef"), "semi"); pr.addSpacer();
+  txt(pr, "Today " + signed(s.today_pnl), small ? 9 : 10, col(num(s.today_pnl) >= 0 ? C.green : C.red), "bold");
+  w.addSpacer(small ? 2 : 3);
+  const p = posText(s.open_position, small);
+  const st = w.addStack(); st.centerAlignContent();
+  if (small && p) txt(st, "◉ " + p, 9, col(C.cyan), "semi"); else txt(st, statsText(s, small), small ? 9 : 10, col(C.muted), "medium");
+  st.addSpacer();
+  if (!small) txt(st, asOf(s), 9, col(C.dim), "medium");
+  if (!small) { w.addSpacer(2); txt(w, p ? "◉ " + p : lastText(s), 11, col(p ? C.cyan : "#c4d3e2"), "semi"); }
 }
 
 async function build() {
@@ -278,22 +278,15 @@ async function build() {
   const w = new ListWidget();
   w.url = RUN_URL;
   w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
-  const fam = config.widgetFamily || "medium"; // in-app run -> preview medium
-  if (!s) {
-    w.backgroundColor = new Color("#05070d");
-    const t = w.addText("TradingDesk: no data yet"); t.textColor = WHITE; t.font = Font.semiboldSystemFont(12);
-    return { w, fam };
-  }
-  s.target = num(s.target, 1400) || 1400;
-  s.progress_pct = s.progress_pct !== undefined ? num(s.progress_pct) : Math.min(100, num(s.equity) / s.target * 100);
+  const fam = config.widgetFamily || "medium";
+  if (!s) { w.backgroundColor = col("#04060b"); txt(w, "TradingDesk: no data yet", 12, col(C.text), "semi"); return w; }
   if (fam === "accessoryInline") lockInline(w, s);
   else if (fam === "accessoryCircular") lockCircle(w, s);
   else if (fam === "accessoryRectangular") lockRect(w, s);
   else homeCard(w, s, fam);
-  return { w, fam };
+  return w;
 }
-
-const { w: widget, fam } = await build();
+const widget = await build();
 if (config.runsInWidget) Script.setWidget(widget);
 else await widget.presentMedium();
 Script.complete();
