@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Copy widget code</title>
+<style>body{font-family:-apple-system,sans-serif;background:#0b0e14;color:#e6e6e6;padding:24px;text-align:center}button{font-size:22px;padding:18px 28px;border-radius:14px;border:0;background:#22c55e;color:#000;font-weight:700;width:100%}#m{margin-top:16px;font-size:18px}ol{text-align:left;line-height:1.6}</style></head>
+<body><h2>TradingDesk widget</h2><button id="b">Copy widget code</button><div id="m"></div>
+<ol><li>Tap the green button.</li><li>Open <b>Scriptable</b>, tap <b>+</b>, long-press and tap <b>Paste</b>.</li><li>Tap the title at the top, rename it <b>TradingDesk</b>, then tap <b>Done</b>.</li><li>Long-press your Lock Screen, tap <b>Customize</b>, then the widget area, and add <b>Scriptable</b>. Tap it and pick <b>TradingDesk</b>.</li></ol>
+<script>let code="";fetch("TradingDesk.widget.js?"+Date.now()).then(r=>r.text()).then(t=>code=t);
+document.getElementById("b").onclick=async()=>{try{await navigator.clipboard.writeText(code);document.getElementById("m").textContent="Copied! Now paste it in Scriptable."}catch(e){const ta=document.createElement("textarea");ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.getElementById("m").textContent="Copied!"}};</script></body></html>
