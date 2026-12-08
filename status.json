@@ -2,7 +2,7 @@
  "start": 35.0,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 0.29,
+ "equity": 33.98,
  "history": [
   {
    "t": 1796710460,
@@ -11,6 +11,10 @@
   {
    "t": 1796749970,
    "v": 0.29
+  },
+  {
+   "t": 1796750480,
+   "v": 33.98
   }
  ],
  "trades": 0,
@@ -18,11 +22,11 @@
  "losses": 0,
  "open_position": null,
  "last_trade": "No trades yet",
- "state": "WAITING_FUNDS",
- "pnl_usd": 0.0,
- "pnl_pct": 0.0,
- "multiple": 0.0,
- "progress_pct": 0.0,
- "updated_at": "2026-12-08T12:12:50-05:00",
- "updated_epoch": 1796749970
+ "state": "TRADING",
+ "pnl_usd": -1.02,
+ "pnl_pct": -2.9,
+ "multiple": 0.97,
+ "progress_pct": 2.4,
+ "updated_at": "2026-12-08T12:21:20-05:00",
+ "updated_epoch": 1796750480
 }
