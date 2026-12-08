@@ -14,19 +14,65 @@ const MUTED = new Color("#8fa3b8");
 const fm = FileManager.local();
 const CACHE = fm.joinPath(fm.documentsDirectory(), "tradingdesk_cache.json");
 
+const SOL_MINT = "So11111111111111111111111111111111111111112";
+const RUN_URL = "scriptable:///run/TradingDesk"; // tap -> open Scriptable and run this script (instant refresh)
+
+async function getJSON(url, timeout = 8) {
+  const r = new Request(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now());
+  r.timeoutInterval = timeout;
+  return await r.loadJSON();
+}
+// DexScreener: pair with highest liquidity where `mint` is the base token (priceUsd = that token's price)
+async function dexPrice(mint) {
+  const d = await getJSON("https://api.dexscreener.com/latest/dex/tokens/" + mint);
+  const ps = ((d && d.pairs) || []).filter(p => p.baseToken && p.baseToken.address === mint && p.priceUsd);
+  if (!ps.length) throw new Error("no pair");
+  ps.sort((a, b) => num(b.liquidity && b.liquidity.usd) - num(a.liquidity && a.liquidity.usd));
+  return { price: Number(ps[0].priceUsd), mcap: ps[0].marketCap || ps[0].fdv || null };
+}
+const isPosObj = (p) => p && typeof p === "object" && !Array.isArray(p) && p.mint;
+
 async function load() {
+  let s = null;
   try {
-    const r = new Request(URL_STATUS + "?t=" + Date.now());
-    r.timeoutInterval = 10;
-    const s = await r.loadJSON();
-    if (s && typeof s.equity === "number") { fm.writeString(CACHE, JSON.stringify(s)); return s; }
-    throw new Error("bad json");
+    s = await getJSON(URL_STATUS, 10);
+    if (!(s && typeof s.equity === "number")) throw new Error("bad json");
+    fm.writeString(CACHE, JSON.stringify(s));
   } catch (e) {
-    if (fm.fileExists(CACHE)) {
-      try { const s = JSON.parse(fm.readString(CACHE)); s.offline = true; return s; } catch (e2) {}
-    }
-    return null;
+    s = null;
+    if (fm.fileExists(CACHE)) { try { s = JSON.parse(fm.readString(CACHE)); s.offline = true; } catch (e2) { s = null; } }
   }
+  if (!s) return null;
+  s.as_of = s.updated_at || (s.updated_epoch ? new Date(num(s.updated_epoch) * 1000).toISOString() : null);
+  s.price_src = "status";
+  // ---- live prices (every refresh) ----
+  try {
+    const p = s.open_position;
+    const jobs = [dexPrice(SOL_MINT)];
+    if (isPosObj(p)) jobs.push(dexPrice(p.mint));
+    const res = await Promise.all(jobs);
+    const solPx = res[0].price;
+    const usdc = num(s.usdc, NaN), sol = num(s.sol, NaN);
+    if (!isFinite(usdc) || !isFinite(sol)) throw new Error("no balances in status");
+    let posVal = 0;
+    if (isPosObj(p)) {
+      if (res.length < 2) throw new Error("no token price");
+      const px = res[1].price;
+      p.price = px; posVal = num(p.amount) * px;
+      p.value_usd = posVal;
+      if (p.cost_usd) { p.pnl_usd = posVal - num(p.cost_usd); p.pnl_pct = (posVal / num(p.cost_usd) - 1) * 100; }
+      if (res[1].mcap) p.mcap = res[1].mcap;
+    }
+    const total = usdc + sol * solPx + posVal;
+    s.equity = total; s.sol_price = solPx;
+    const start = num(s.start, 35) || 35, target = num(s.target, 1400) || 1400;
+    if (s.state !== "WAITING_FUNDS") {
+      s.pnl_usd = total - start; s.pnl_pct = (total / start - 1) * 100;
+      s.progress_pct = Math.min(100, total / target * 100); s.multiple = total / start;
+    }
+    s.as_of = new Date().toISOString(); s.price_src = "live";
+  } catch (e) { /* keep status.json / cached values */ }
+  return s;
 }
 
 // ---------- formatting ----------
@@ -60,7 +106,8 @@ function positionText(p, short) {
 
 function updatedText(s) {
   let d = null;
-  if (s.updated_at) d = new Date(s.updated_at);
+  if (s.as_of) d = new Date(s.as_of);
+  else if (s.updated_at) d = new Date(s.updated_at);
   else if (s.updated_epoch) d = new Date(num(s.updated_epoch) * 1000);
   if (!d || isNaN(d.getTime())) return "";
   let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, "0");
@@ -150,7 +197,8 @@ function lockRect(w, s) {
   const bot = w.addStack(); bot.centerAlignContent();
   const b = bot.addText(pos); b.font = Font.mediumSystemFont(11); b.lineLimit = 1; b.minimumScaleFactor = 0.7;
   bot.addSpacer();
-  const g = bot.addText(num(s.progress_pct).toFixed(1) + "% → " + moneyShort(s.target || 1400)); g.font = Font.systemFont(10); g.minimumScaleFactor = 0.7;
+  const up = updatedText(s);
+  const g = bot.addText(up ? "as of " + up : num(s.progress_pct).toFixed(1) + "% → " + moneyShort(s.target || 1400)); g.font = Font.systemFont(10); g.minimumScaleFactor = 0.7;
 }
 
 function lockCircle(w, s) {
@@ -222,13 +270,13 @@ function homeCard(w, s, fam) {
   const pt = foot.addText((hasPos ? "◉ " : "◎ ") + positionText(s.open_position, small)); pt.font = Font.semiboldSystemFont(small ? 10 : 12); pt.textColor = hasPos ? NEON_CYAN : MUTED; pt.lineLimit = 1; pt.minimumScaleFactor = 0.6;
   foot.addSpacer();
   const up = updatedText(s);
-  if (up) { const u = foot.addText((s.offline ? "cached " : "") + up); u.font = Font.systemFont(small ? 9 : 10); u.textColor = MUTED; }
+  if (up) { const u = foot.addText("as of " + up + (s.price_src === "live" ? "" : s.offline ? " (cached)" : " (saved)")); u.font = Font.systemFont(small ? 9 : 10); u.textColor = MUTED; }
 }
 
 async function build() {
   const s = await load();
   const w = new ListWidget();
-  w.url = PAGE_URL;
+  w.url = RUN_URL;
   w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
   const fam = config.widgetFamily || "medium"; // in-app run -> preview medium
   if (!s) {
