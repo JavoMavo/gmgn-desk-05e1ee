@@ -147,61 +147,37 @@
   {
    "t": 1796784228,
    "v": 6.52
+  },
+  {
+   "t": 1796787137,
+   "v": 6.5
+  },
+  {
+   "t": 1796788581,
+   "v": 6.52
   }
  ],
- "trades": 13,
+ "trades": 14,
  "wins": 2,
- "losses": 11,
- "open_position": {
-  "symbol": "NIO",
-  "mint": "7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump",
-  "amount": 4505.341035,
-  "entry_price": 0.0010520846176076434,
-  "avg_price": 0.0010520846176076434,
-  "cost_usd": 4.74,
-  "stop_mcap": null,
-  "stop_pct": 15,
-  "stop_price": 0.0008942719249664969,
-  "price": 0.00104,
-  "value_usd": 4.6856,
-  "pnl_usd": -0.0544,
-  "pnl_pct": -1.15,
-  "mcap": 991567
- },
- "last_trade": "LIANG \u2212$1.03 (closed (manual))",
+ "losses": 12,
+ "open_position": null,
+ "last_trade": "NIO \u2212$0.24 (closed (manual))",
  "state": "TRADING",
  "pnl_usd": -27.46,
  "pnl_pct": -80.8,
  "multiple": 0.19,
  "progress_pct": 0.5,
- "updated_at": "2026-12-08T21:43:48-05:00",
- "updated_epoch": 1796784228,
+ "updated_at": "2026-12-08T22:56:21-05:00",
+ "updated_epoch": 1796788581,
  "usdc": 0.008452,
- "sol": 0.028950263,
- "sol_price": 59.25,
- "win_rate": 15.0,
- "today_realized_usd": -12.8,
- "last_trade_pnl": -1.03,
+ "sol": 0.107722195,
+ "sol_price": 59.41,
+ "win_rate": 14.0,
+ "today_realized_usd": -13.04,
+ "last_trade_pnl": -0.24,
  "today_date": "2026-12-08",
- "positions": [
-  {
-   "symbol": "NIO",
-   "mint": "7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump",
-   "amount": 4505.341035,
-   "entry_price": 0.0010520846176076434,
-   "avg_price": 0.0010520846176076434,
-   "cost_usd": 4.74,
-   "stop_mcap": null,
-   "stop_pct": 15,
-   "stop_price": 0.0008942719249664969,
-   "price": 0.00104,
-   "value_usd": 4.6856,
-   "pnl_usd": -0.0544,
-   "pnl_pct": -1.15,
-   "mcap": 991567
-  }
- ],
- "open_count": 1,
+ "positions": [],
+ "open_count": 0,
  "max_open_positions": 2,
- "cash_spendable": 0.54
+ "cash_spendable": 5.22
 }
