@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 6.12,
+ "equity": 5.56,
  "history": [
   {
    "t": 1796750480,
@@ -159,6 +159,10 @@
   {
    "t": 1796791158,
    "v": 6.12
+  },
+  {
+   "t": 1796794530,
+   "v": 5.56
   }
  ],
  "trades": 14,
@@ -167,53 +171,53 @@
  "open_position": {
   "symbol": "ALM",
   "mint": "BqAxNGA9h6Aib8ByZTg4tre3v98iH3vijMceF568pump",
-  "amount": 5303.074971,
+  "amount": 27.074971,
   "entry_price": 0.0008975924394865584,
   "avg_price": 0.0008975924394865584,
   "cost_usd": 4.76,
   "stop_mcap": null,
   "stop_pct": 15,
   "stop_price": 0.0007629535735635746,
-  "price": 0.0008527,
-  "value_usd": 4.5219,
-  "pnl_usd": -0.2381,
-  "pnl_pct": -5.0,
-  "mcap": 852797
+  "price": 0.0008389,
+  "value_usd": 0.0227,
+  "pnl_usd": -4.7373,
+  "pnl_pct": -99.52,
+  "mcap": 838926
  },
  "last_trade": "NIO \u2212$0.24 (closed (manual))",
  "state": "TRADING",
- "pnl_usd": -27.86,
- "pnl_pct": -82.0,
- "multiple": 0.18,
+ "pnl_usd": -28.42,
+ "pnl_pct": -83.6,
+ "multiple": 0.16,
  "progress_pct": 0.4,
- "updated_at": "2026-12-08T23:39:18-05:00",
- "updated_epoch": 1796791158,
+ "updated_at": "2026-12-09T00:35:30-05:00",
+ "updated_epoch": 1796794530,
  "usdc": 0.008452,
- "sol": 0.024903355,
- "sol_price": 59.52,
+ "sol": 0.09110096,
+ "sol_price": 59.61,
  "win_rate": 14.0,
- "today_realized_usd": -13.04,
+ "today_realized_usd": 0,
  "last_trade_pnl": -0.24,
- "today_date": "2026-12-08",
+ "today_date": "2026-12-09",
  "positions": [
   {
    "symbol": "ALM",
    "mint": "BqAxNGA9h6Aib8ByZTg4tre3v98iH3vijMceF568pump",
-   "amount": 5303.074971,
+   "amount": 27.074971,
    "entry_price": 0.0008975924394865584,
    "avg_price": 0.0008975924394865584,
    "cost_usd": 4.76,
    "stop_mcap": null,
    "stop_pct": 15,
    "stop_price": 0.0007629535735635746,
-   "price": 0.0008527,
-   "value_usd": 4.5219,
-   "pnl_usd": -0.2381,
-   "pnl_pct": -5.0,
-   "mcap": 852797
+   "price": 0.0008389,
+   "value_usd": 0.0227,
+   "pnl_usd": -4.7373,
+   "pnl_pct": -99.52,
+   "mcap": 838926
   }
  ],
  "open_count": 1,
  "max_open_positions": 2,
- "cash_spendable": 0.3
+ "cash_spendable": 4.25
 }
