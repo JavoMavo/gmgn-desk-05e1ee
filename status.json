@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 6.52,
+ "equity": 6.12,
  "history": [
   {
    "t": 1796750480,
@@ -155,29 +155,65 @@
   {
    "t": 1796788581,
    "v": 6.52
+  },
+  {
+   "t": 1796791158,
+   "v": 6.12
   }
  ],
  "trades": 14,
  "wins": 2,
  "losses": 12,
- "open_position": null,
+ "open_position": {
+  "symbol": "ALM",
+  "mint": "BqAxNGA9h6Aib8ByZTg4tre3v98iH3vijMceF568pump",
+  "amount": 5303.074971,
+  "entry_price": 0.0008975924394865584,
+  "avg_price": 0.0008975924394865584,
+  "cost_usd": 4.76,
+  "stop_mcap": null,
+  "stop_pct": 15,
+  "stop_price": 0.0007629535735635746,
+  "price": 0.0008527,
+  "value_usd": 4.5219,
+  "pnl_usd": -0.2381,
+  "pnl_pct": -5.0,
+  "mcap": 852797
+ },
  "last_trade": "NIO \u2212$0.24 (closed (manual))",
  "state": "TRADING",
- "pnl_usd": -27.46,
- "pnl_pct": -80.8,
- "multiple": 0.19,
- "progress_pct": 0.5,
- "updated_at": "2026-12-08T22:56:21-05:00",
- "updated_epoch": 1796788581,
+ "pnl_usd": -27.86,
+ "pnl_pct": -82.0,
+ "multiple": 0.18,
+ "progress_pct": 0.4,
+ "updated_at": "2026-12-08T23:39:18-05:00",
+ "updated_epoch": 1796791158,
  "usdc": 0.008452,
- "sol": 0.107722195,
- "sol_price": 59.41,
+ "sol": 0.024903355,
+ "sol_price": 59.52,
  "win_rate": 14.0,
  "today_realized_usd": -13.04,
  "last_trade_pnl": -0.24,
  "today_date": "2026-12-08",
- "positions": [],
- "open_count": 0,
+ "positions": [
+  {
+   "symbol": "ALM",
+   "mint": "BqAxNGA9h6Aib8ByZTg4tre3v98iH3vijMceF568pump",
+   "amount": 5303.074971,
+   "entry_price": 0.0008975924394865584,
+   "avg_price": 0.0008975924394865584,
+   "cost_usd": 4.76,
+   "stop_mcap": null,
+   "stop_pct": 15,
+   "stop_price": 0.0007629535735635746,
+   "price": 0.0008527,
+   "value_usd": 4.5219,
+   "pnl_usd": -0.2381,
+   "pnl_pct": -5.0,
+   "mcap": 852797
+  }
+ ],
+ "open_count": 1,
  "max_open_positions": 2,
- "cash_spendable": 5.22
+ "cash_spendable": 0.3
 }
