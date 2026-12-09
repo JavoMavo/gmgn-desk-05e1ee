@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 3.26,
+ "equity": 2.59,
  "history": [
   {
    "t": 1796750480,
@@ -173,63 +173,31 @@
    "v": 5.27
   },
   {
-   "t": 1796817162,
-   "v": 3.26
+   "t": 1796822993,
+   "v": 2.59
   }
  ],
- "trades": 20,
+ "trades": 21,
  "wins": 2,
- "losses": 18,
- "open_position": {
-  "symbol": "UEI",
-  "mint": "9djms1XRzFfGYBbZAnBKHtFHemJtmat9DDq2N4rZpump",
-  "amount": 2262.762533,
-  "entry_price": 0.0010208760160693362,
-  "avg_price": 0.0010208760160693362,
-  "cost_usd": 2.31,
-  "stop_mcap": null,
-  "stop_pct": 15,
-  "stop_price": 0.0008677446136589357,
-  "price": 0.00111,
-  "value_usd": 2.5117,
-  "pnl_usd": 0.2017,
-  "pnl_pct": 8.73,
-  "mcap": 1110308
- },
- "last_trade": "Jesus \u2212$0.50 (closed)",
+ "losses": 19,
+ "open_position": null,
+ "last_trade": "UEI \u2212$0.49 (closed)",
  "state": "WAITING_FUNDS",
  "pnl_usd": 0.0,
  "pnl_pct": 0.0,
  "multiple": 0.0,
  "progress_pct": 0.0,
- "updated_at": "2026-12-09T06:52:42-05:00",
- "updated_epoch": 1796817162,
+ "updated_at": "2026-12-09T08:29:53-05:00",
+ "updated_epoch": 1796822993,
  "usdc": 0.008452,
- "sol": 0.009266026,
- "sol_price": 60.77,
+ "sol": 0.038601863,
+ "sol_price": 62.28,
  "win_rate": 10.0,
- "today_realized_usd": -3.5,
- "last_trade_pnl": -0.5,
+ "today_realized_usd": -3.99,
+ "last_trade_pnl": -0.49,
  "today_date": "2026-12-09",
- "positions": [
-  {
-   "symbol": "UEI",
-   "mint": "9djms1XRzFfGYBbZAnBKHtFHemJtmat9DDq2N4rZpump",
-   "amount": 2262.762533,
-   "entry_price": 0.0010208760160693362,
-   "avg_price": 0.0010208760160693362,
-   "cost_usd": 2.31,
-   "stop_mcap": null,
-   "stop_pct": 15,
-   "stop_price": 0.0008677446136589357,
-   "price": 0.00111,
-   "value_usd": 2.5117,
-   "pnl_usd": 0.2017,
-   "pnl_pct": 8.73,
-   "mcap": 1110308
-  }
- ],
- "open_count": 1,
+ "positions": [],
+ "open_count": 0,
  "max_open_positions": 2,
- "cash_spendable": 0.01
+ "cash_spendable": 1.79
 }
