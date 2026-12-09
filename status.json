@@ -2,7 +2,7 @@
  "start": 33.98,
  "target": 1400.0,
  "floor": 20.0,
- "equity": 4.06,
+ "equity": 3.65,
  "history": [
   {
    "t": 1796750480,
@@ -173,63 +173,31 @@
    "v": 5.27
   },
   {
-   "t": 1796804177,
-   "v": 4.06
+   "t": 1796805750,
+   "v": 3.65
   }
  ],
- "trades": 18,
+ "trades": 19,
  "wins": 2,
- "losses": 16,
- "open_position": {
-  "symbol": "FOLD",
-  "mint": "E25hS13Q4vNntgEpP8wDdZqBLPU6HbueqMnSTjbepump",
-  "amount": 8091.34405,
-  "entry_price": 0.00034852058972822936,
-  "avg_price": 0.00034852058972822936,
-  "cost_usd": 2.82,
-  "stop_mcap": null,
-  "stop_pct": 15,
-  "stop_price": 0.00029624250126899495,
-  "price": 0.0003418,
-  "value_usd": 2.7656,
-  "pnl_usd": -0.0544,
-  "pnl_pct": -1.93,
-  "mcap": 341369
- },
- "last_trade": "BITCAT \u2212$0.68 (closed (manual))",
+ "losses": 17,
+ "open_position": null,
+ "last_trade": "FOLD \u2212$0.64 (closed (manual))",
  "state": "WAITING_FUNDS",
  "pnl_usd": 0.0,
  "pnl_pct": 0.0,
  "multiple": 0.0,
  "progress_pct": 0.0,
- "updated_at": "2026-12-09T03:16:17-05:00",
- "updated_epoch": 1796804177,
+ "updated_at": "2026-12-09T03:42:30-05:00",
+ "updated_epoch": 1796805750,
  "usdc": 0.008452,
- "sol": 0.018969469,
- "sol_price": 60.0049,
+ "sol": 0.057622305,
+ "sol_price": 60.35,
  "win_rate": 11.0,
- "today_realized_usd": -2.36,
- "last_trade_pnl": -0.68,
+ "today_realized_usd": -3.0,
+ "last_trade_pnl": -0.64,
  "today_date": "2026-12-09",
- "positions": [
-  {
-   "symbol": "FOLD",
-   "mint": "E25hS13Q4vNntgEpP8wDdZqBLPU6HbueqMnSTjbepump",
-   "amount": 8091.34405,
-   "entry_price": 0.00034852058972822936,
-   "avg_price": 0.00034852058972822936,
-   "cost_usd": 2.82,
-   "stop_mcap": null,
-   "stop_pct": 15,
-   "stop_price": 0.00029624250126899495,
-   "price": 0.0003418,
-   "value_usd": 2.7656,
-   "pnl_usd": -0.0544,
-   "pnl_pct": -1.93,
-   "mcap": 341369
-  }
- ],
- "open_count": 1,
+ "positions": [],
+ "open_count": 0,
  "max_open_positions": 2,
- "cash_spendable": 0.01
+ "cash_spendable": 2.88
 }
